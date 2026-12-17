@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>OpsMate AI · 고객 문의·장애 대응 에이전트</title>
+<style>
+:root{--navy:#151a2e;--ink:#1f2937;--mut:#6b7280;--line:#e6e7ee;--bg:#f5f6f9;--ind:#4f46e5;--ind2:#ecebfd;--teal:#0d8a7a;--teal2:#dff4f0;--amber:#b7791f;--amber2:#fdf2dc;--red:#c2413b;--red2:#fde8e6;--blue:#2f6bd3;--blue2:#e6effd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;width:1600px;height:900px;overflow:hidden}
+.view{display:none;height:900px}
+body.v-agent .agent,body.v-dash .dash{display:flex}
+.shell{flex-direction:column}
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:18px;flex:none}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#0ea5e9);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.tenant{color:var(--mut);padding-left:18px;border-left:1px solid var(--line)}
+.sp{flex:1}
+.chan{display:flex;gap:6px}
+.chan span{font-size:11px;padding:4px 9px;border-radius:20px;background:#f1f2f7;color:#374151;display:flex;align-items:center;gap:5px}
+.chan span:before{content:"";width:6px;height:6px;border-radius:50%;background:#10b981}
+.demo{font-size:10px;font-weight:700;color:var(--amber);background:var(--amber2);padding:3px 8px;border-radius:20px;border:1px solid #f3d9a4}
+.me{width:32px;height:32px;border-radius:50%;background:var(--ind2);color:var(--ind);display:grid;place-items:center;font-weight:700;font-size:11px}
+.body{flex:1;display:flex;min-height:0}
+.side{width:84px;background:var(--navy);display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:4px;flex:none}
+.side div{width:68px;padding:10px 0;border-radius:10px;color:#a3a9c4;font-size:11px;text-align:center}
+.side div b{display:block;font-size:17px;margin-bottom:3px;font-weight:400}
+.side .on{background:#2a3152;color:#fff}
+.main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:none}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px}
+.kpi small{color:var(--mut);font-size:11.5px}
+.kpi strong{display:block;font-size:21px;margin-top:2px}
+.kpi em{font-style:normal;font-size:11px;color:var(--teal)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.ch{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ch h3{font-size:14px}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+.t-ind{background:var(--ind2);color:var(--ind)}.t-teal{background:var(--teal2);color:var(--teal)}.t-amber{background:var(--amber2);color:var(--amber)}.t-red{background:var(--red2);color:var(--red)}.t-blue{background:var(--blue2);color:var(--blue)}.t-gray{background:#f1f2f4;color:#4b5563}
+.cols{flex:1;display:grid;grid-template-columns:282px 1fr 440px;gap:12px;min-height:0}
+.q{overflow:hidden}
+.qi{padding:10px 14px;border-bottom:1px solid #eff0f4}
+.qi.sel{background:#f4f3ff;box-shadow:inset 3px 0 var(--ind)}
+.qi .r1{display:flex;gap:6px;align-items:center}
+.qi .r1 b{font-size:12.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .r1 small{margin-left:auto;color:var(--mut);font-size:10.5px;white-space:nowrap}
+.qi p{color:var(--mut);font-size:11.3px;margin:3px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .tg{display:flex;gap:4px}
+.trace{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cust{margin:12px 16px 4px;background:#f7f7fb;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12.4px;line-height:1.55}
+.cust .h{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--mut);margin-bottom:4px}
+.cust .h b{color:var(--ink);font-size:12px}
+.steps{padding:6px 16px 10px;display:flex;flex-direction:column;gap:7px}
+.st{display:grid;grid-template-columns:26px 1fr;gap:10px;position:relative}
+.st:before{content:"";position:absolute;left:12px;top:26px;bottom:-9px;width:2px;background:#e4e4ef}
+.st:last-child:before{display:none}
+.st .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;z-index:1}
+.n.c{background:var(--ind2);color:var(--ind)}.n.t{background:var(--blue2);color:var(--blue)}.n.r{background:var(--teal2);color:var(--teal)}.n.a{background:var(--amber2);color:var(--amber)}
+.st .bd{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .hd{display:flex;gap:7px;align-items:center;font-size:12.4px}
+.st .hd b{font-weight:700}
+.st .hd small{margin-left:auto;color:var(--mut);font-size:10.5px;font-family:Consolas,monospace}
+.st .ct{font-size:11.8px;color:#374151;margin-top:4px;line-height:1.5}
+.code{font-family:Consolas,"Malgun Gothic",monospace;font-size:10.8px;background:#f6f7fb;border-radius:6px;padding:5px 8px;margin-top:5px;color:#374151;line-height:1.5}
+.code em{font-style:normal;color:var(--red);font-weight:700}
+.sim{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.sim span{border:1px solid #cfe9e4;background:#f3fbf9;border-radius:8px;padding:4px 8px;font-size:11px}
+.sim span b{color:var(--teal)}
+.side2{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sec{padding:11px 16px;border-bottom:1px solid #eff0f4}
+.sec h4{font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:7px;display:flex;gap:6px;align-items:center}
+.draft{background:#fbfbfe;border:1px solid #dcdaf7;border-radius:10px;padding:10px 12px;font-size:12.2px;line-height:1.6}
+.src{margin-top:7px;padding-top:6px;border-top:1px dashed #dcdaf7;font-size:10.6px;color:#6b6790}
+.src b{color:var(--ind);font-weight:600}
+.kv{display:grid;grid-template-columns:76px 1fr;row-gap:5px;font-size:12.2px}
+.kv span{color:var(--mut)}
+.perm{display:flex;gap:7px;font-size:11.8px;padding:3px 0;align-items:center}
+.perm i{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;flex:none}
+.p-auto{background:var(--teal2);color:var(--teal)}.p-ok{background:var(--amber2);color:var(--amber)}.p-no{background:var(--red2);color:var(--red)}
+.act{padding:12px 16px;display:flex;gap:8px;margin-top:auto}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font-family:inherit;font-size:12.3px}
+.b1{background:var(--ind);color:#fff;flex:1}.b2{background:#fff;border:1px solid var(--line);color:var(--ink)}
+/* dash */
+.g2{flex:1;display:grid;grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.pad{padding:14px 16px}
+.hbar{display:flex;align-items:center;gap:10px;font-size:12px;margin:7px 0}
+.hbar>span:first-child{width:120px;color:#374151}
+.hbar .bar{flex:1;height:10px;background:#eef0f6;border-radius:9px;overflow:hidden;display:flex}
+.hbar .bar i{display:block;height:100%}
+.hbar b{width:96px;text-align:right;font-size:11.5px;white-space:nowrap}
+.lgd{display:flex;gap:12px;font-size:11px;color:var(--mut);margin:4px 0 6px}
+.lgd span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
+.cols7{display:flex;align-items:flex-end;gap:10px;height:190px;padding:10px 6px 0}
+.cols7 div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:10.5px;color:var(--mut)}
+.cols7 div b{font-size:10.5px;color:var(--ink)}
+.cols7 i{width:100%;border-radius:6px 6px 2px 2px;display:block}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tools div{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;display:flex;gap:8px;align-items:center}
+.tools div small{display:block;color:var(--mut);font-size:10.8px}
+.tools div b.c{margin-left:auto;font-size:13px;color:var(--ind)}
+.big{font-size:32px;font-weight:800;color:var(--ind)}
+.tbl{width:100%;border-collapse:collapse;font-size:11.8px;margin-top:4px}
+.tbl th{color:var(--mut);font-weight:600;font-size:10.8px;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 4px;border-bottom:1px solid #f1f2f5}
+</style>
+</head>
+<body>
+
+<!-- ================= AGENT ================= -->
+<section class="view shell agent">
+ <div class="top">
+  <div class="logo"><i>OM</i>OpsMate AI</div>
+  <div class="tenant">데모소프트 · 고객지원/운영팀</div>
+  <div class="chan"><span>헬프데스크</span><span>고객 메일</span><span>로그·모니터링</span><span>이슈 트래커</span><span>사내 메신저</span></div>
+  <div class="sp"></div><span class="demo">DEMO</span><div class="me">CS</div>
+ </div>
+ <div class="body">
+  <div class="side"><div><b>▦</b>대시보드</div><div class="on"><b>☰</b>티켓</div><div><b>⚡</b>실행 기록</div><div><b>📚</b>지식·런북</div><div><b>🔑</b>도구 권한</div></div>
+  <div class="main">
+   <div class="kpis">
+    <div class="kpi"><small>오늘 접수 문의</small><strong>186건</strong><em>메일 92 · 헬프데스크 71 · 전화 메모 23</em></div>
+    <div class="kpi"><small>에이전트 단독 해결</small><strong>58%</strong><em>계정·정산·사용법 문의 중심</em></div>
+    <div class="kpi"><small>1차 응답 평균</small><strong>1분 40초</strong><em>도입 전 47분</em></div>
+    <div class="kpi"><small>엔지니어 전달 시 원인 분석 첨부</small><strong>100%</strong><em>재질문 없이 바로 조치 착수</em></div>
+    <div class="kpi"><small>승인 대기</small><strong style="color:var(--amber)">5건</strong><em style="color:var(--amber)">고객 회신 3 · 환불 1 · 설정 변경 1</em></div>
+   </div>
+   <div class="cols">
+    <div class="card q">
+     <div class="ch"><h3>티켓</h3><span class="tag t-red">P1 1</span><span class="tag t-amber">승인 5</span><div class="sp"></div></div>
+     <div class="qi sel"><div class="r1"><span class="tag t-red">P1</span><b>결제 페이지 오류 · 그린마켓</b><small>10:41</small></div><p>"오전부터 결제 오류가 떠요, 주문이 날아갔어요"</p><div class="tg"><span class="tag t-ind">에이전트 분석 완료</span><span class="tag t-amber">회신 승인 대기</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-red">P1</span><b>결제 실패 문의 · 하루상점</b><small>10:38</small></div><p>동일 장애로 자동 묶음 → INC-2612-052</p><div class="tg"><span class="tag t-gray">연결됨</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-amber">P2</span><b>정산 금액 차이 · 온담리빙</b><small>10:22</small></div><p>11월 정산 내역 대조 → 반품 3건 반영 시점 차이</p><div class="tg"><span class="tag t-teal">자동 해결 · 근거 첨부</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-gray">P3</span><b>세금계산서 재발행 · 북스앤</b><small>10:05</small></div><p>사업자 정보 변경 확인 → 재발행 요청 접수</p><div class="tg"><span class="tag t-amber">승인 대기 (발행)</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-gray">P3</span><b>관리자 계정 잠김 · 모아샵</b><small>09:51</small></div><p>본인 확인 후 잠금 해제 링크 발송</p><div class="tg"><span class="tag t-teal">자동 해결</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-gray">P3</span><b>쿠폰 중복 적용 방법 · 하이펫</b><small>09:40</small></div><p>사용 가이드 3.2절 기반 안내 + 설정 화면 캡처</p><div class="tg"><span class="tag t-teal">자동 해결</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-amber">P2</span><b>배송 API 연동 오류 · 정원스토어</b><small>09:12</small></div><p>API 키 만료 확인 → 재발급 절차 안내</p><div class="tg"><span class="tag t-teal">자동 해결</span></div></div>
+     <div class="qi"><div class="r1"><span class="tag t-amber">P2</span><b>부분 환불 요청 · 다온마트</b><small>08:57</small></div><p>약관 7조 해당 · 환불액 산정 완료</p><div class="tg"><span class="tag t-amber">승인 대기 (환불)</span></div></div>
+    </div>
+
+    <div class="card trace">
+     <div class="ch"><h3>에이전트 실행 기록</h3><span class="tag t-gray">TCK-88213</span><div class="sp"></div><span class="tag t-ind">총 6단계 · 52초</span></div>
+     <div class="cust"><div class="h"><b>그린마켓 운영팀</b>· 헬프데스크 · 10:41</div>오늘 오전 10시쯤부터 결제 페이지에서 "결제 처리 중 오류가 발생했습니다"가 간헐적으로 떠요. 고객들이 결제했는데 주문이 안 들어왔다고 문의가 와요. 급합니다!</div>
+     <div class="steps">
+      <div class="st"><div class="n c">1</div><div class="bd"><div class="hd"><b>문의 분류</b><span class="tag t-red">장애 · 결제 · P1</span><small>0.8s</small></div><div class="ct">매출 영향 표현("주문이 안 들어옴") + 최근 1시간 동일 증상 <b>3개 고객사</b> → 개별 문의가 아닌 공통 장애 가능성</div></div></div>
+      <div class="st"><div class="n t">2</div><div class="bd"><div class="hd"><b>🔧 고객사 정보 조회</b><span class="tag t-blue">CRM · 읽기</span><small>crm.get_account</small></div><div class="ct">그린마켓 · Enterprise 플랜 · <b>SLA 1차 응답 30분</b> · 결제대행사 데모페이 · 담당 CSM 지정됨</div></div></div>
+      <div class="st"><div class="n r">3</div><div class="bd"><div class="hd"><b>🔍 과거 장애 보고서 검색</b><span class="tag t-teal">RAG · 1,240건</span><small>kb.search</small></div>
+       <div class="sim"><span><b>0.91</b> INC-2611-031 PG 승인 API 타임아웃 → 승인 후 주문 미생성</span><span><b>0.84</b> INC-2609-114 결제 콜백 지연</span></div></div></div>
+      <div class="st"><div class="n t">4</div><div class="bd"><div class="hd"><b>🔧 로그 조회</b><span class="tag t-blue">로그 · 읽기 전용</span><small>logs.query 10:00~10:41</small></div>
+       <div class="code">payment-api  <em>PG_TIMEOUT (8.0s)</em> 412건 · 에러율 <em>6.8%</em> (평시 0.2%)<br>pg=데모페이 한정 · 타 PG 정상 · <em>승인 완료 후 주문 미생성 17건</em></div></div></div>
+      <div class="st"><div class="n r">5</div><div class="bd"><div class="hd"><b>📘 런북 매칭</b><span class="tag t-teal">RB-PAY-07 PG 타임아웃 대응</span><small>kb.runbook</small></div><div class="ct">① PG사 상태 확인 ② 승인·주문 대사 후 누락 17건 복구 ③ 영향 고객사 공지 ④ 타임아웃 임시 상향 (엔지니어 승인)</div></div></div>
+      <div class="st"><div class="n a">6</div><div class="bd"><div class="hd"><b>✍ 조치 실행</b><span class="tag t-amber">일부 승인 필요</span></div><div class="ct">✓ 장애 티켓 <b>INC-2612-052</b> 생성 · 결제팀 온콜 배정 · 메신저 #incident 알림<br>✓ 동일 증상 티켓 2건 자동 연결 · 누락 주문 17건 목록 첨부<br>⏸ 고객 회신 3건 · 타임아웃 설정 변경 → <b>담당자 승인 대기</b></div></div></div>
+     </div>
+    </div>
+
+    <div class="card side2">
+     <div class="ch"><h3>고객 회신 초안</h3><span class="tag t-amber">승인 후 발송</span><div class="sp"></div><span class="tag t-gray">SLA 남은 시간 27분</span></div>
+     <div class="sec">
+      <div class="draft">안녕하세요, 그린마켓 운영팀님. 데모소프트 고객지원팀입니다.<br>
+      오늘 <b>10:02경부터 결제대행사(데모페이) 응답 지연</b>으로 일부 결제에서 오류가 발생하고 있음을 확인했습니다. 현재 결제 담당 엔지니어가 조치 중입니다.<br>
+      고객님 결제가 <b>승인되었으나 주문이 생성되지 않은 17건</b>은 목록을 확보했으며, 조치 완료 후 일괄 복구해 드리겠습니다(별도 재결제 불필요).<br>
+      진행 상황은 30분 간격으로 안내드리겠습니다.
+       <div class="src">📎 근거: <b>결제 로그 10:00~10:41</b> · <b>INC-2611-031 장애 보고서</b> · <b>런북 RB-PAY-07</b> · 고객 정보는 마스킹 처리</div>
+      </div>
+     </div>
+     <div class="sec">
+      <h4>엔지니어 전달 요약 (INC-2612-052)</h4>
+      <div class="kv">
+       <span>증상</span><div>데모페이 승인 API 8초 타임아웃, 에러율 6.8%</div>
+       <span>영향</span><div>고객사 3곳 · 누락 주문 17건 · 10:02~</div>
+       <span>유사 사례</span><div>INC-2611-031 → 타임아웃 15초 + 재시도 큐로 해결</div>
+       <span>제안 조치</span><div>PG 상태 확인 → 타임아웃 상향 → 주문 대사·복구</div>
+      </div>
+     </div>
+     <div class="sec" style="border-bottom:0">
+      <h4>에이전트 권한 (관리자 설정)</h4>
+      <div class="perm"><i class="p-auto">자동</i>CRM·로그·문서 조회, 티켓 생성·분류·담당 배정, 사내 알림</div>
+      <div class="perm"><i class="p-ok">승인</i>고객 메일 발송, 환불, 세금계산서 발행, 설정 변경</div>
+      <div class="perm"><i class="p-no">금지</i>DB 직접 수정, 결제 취소, 고객 개인정보 원문 열람</div>
+     </div>
+     <div class="act"><button class="btn b1">승인하고 3개 고객사에 발송</button><button class="btn b2">수정</button></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= DASH ================= -->
+<section class="view shell dash">
+ <div class="top">
+  <div class="logo"><i>OM</i>OpsMate AI</div>
+  <div class="tenant">데모소프트 · 운영 현황 (2026년 12월)</div>
+  <div class="sp"></div><span class="demo">DEMO</span><div class="me">관리</div>
+ </div>
+ <div class="body">
+  <div class="side"><div class="on"><b>▦</b>대시보드</div><div><b>☰</b>티켓</div><div><b>⚡</b>실행 기록</div><div><b>📚</b>지식·런북</div><div><b>🔑</b>도구 권한</div></div>
+  <div class="main">
+   <div class="kpis">
+    <div class="kpi"><small>이번 달 문의</small><strong>3,942건</strong><em>일 평균 232건</em></div>
+    <div class="kpi"><small>에이전트 단독 해결</small><strong>58%</strong><em>도입 첫 달 31% → 현재</em></div>
+    <div class="kpi"><small>평균 해결 시간</small><strong>2.4시간</strong><em>도입 전 11.6시간</em></div>
+    <div class="kpi"><small>SLA 준수율</small><strong>99.1%</strong><em>도입 전 86.3%</em></div>
+    <div class="kpi"><small>건당 AI 비용</small><strong>₩86</strong><em>LLM 호출·검색 포함</em></div>
+   </div>
+   <div class="g2">
+    <div class="card pad" style="grid-row:span 2">
+     <h3 style="font-size:14px">문의 유형별 처리 방식</h3>
+     <div class="lgd"><span style="--c:#4f46e5">에이전트 단독 해결</span><span style="--c:#f0b955">승인 후 처리</span><span style="--c:#c9cdd8">엔지니어 전달</span></div>
+     <div class="hbar"><span>계정·로그인</span><div class="bar"><i style="width:86%;background:#4f46e5"></i><i style="width:10%;background:#f0b955"></i><i style="width:4%;background:#c9cdd8"></i></div><b>812건</b></div>
+     <div class="hbar"><span>사용법·설정 문의</span><div class="bar"><i style="width:81%;background:#4f46e5"></i><i style="width:6%;background:#f0b955"></i><i style="width:13%;background:#c9cdd8"></i></div><b>1,104건</b></div>
+     <div class="hbar"><span>정산·세금계산서</span><div class="bar"><i style="width:52%;background:#4f46e5"></i><i style="width:41%;background:#f0b955"></i><i style="width:7%;background:#c9cdd8"></i></div><b>676건</b></div>
+     <div class="hbar"><span>환불·결제 문의</span><div class="bar"><i style="width:28%;background:#4f46e5"></i><i style="width:61%;background:#f0b955"></i><i style="width:11%;background:#c9cdd8"></i></div><b>498건</b></div>
+     <div class="hbar"><span>외부 연동 오류</span><div class="bar"><i style="width:44%;background:#4f46e5"></i><i style="width:8%;background:#f0b955"></i><i style="width:48%;background:#c9cdd8"></i></div><b>517건</b></div>
+     <div class="hbar"><span>장애·버그</span><div class="bar"><i style="width:9%;background:#4f46e5"></i><i style="width:11%;background:#f0b955"></i><i style="width:80%;background:#c9cdd8"></i></div><b>335건</b></div>
+     <h3 style="font-size:14px;margin:18px 0 4px">에이전트가 쓰는 도구 (이번 달 호출)</h3>
+     <div class="tools">
+      <div>📚<span>지식·장애 보고서 검색<small>사내 위키·매뉴얼·보고서 RAG</small></span><b class="c">9,812</b></div>
+      <div>👤<span>CRM 고객 정보<small>플랜·SLA·담당자 조회</small></span><b class="c">3,640</b></div>
+      <div>📈<span>로그·모니터링 조회<small>읽기 전용 쿼리</small></span><b class="c">1,288</b></div>
+      <div>🎫<span>이슈 트래커<small>티켓 생성·연결·배정</small></span><b class="c">1,021</b></div>
+      <div>💳<span>정산·결제 시스템<small>내역 조회 · 환불은 승인 필요</small></span><b class="c">874</b></div>
+      <div>💬<span>사내 메신저 알림<small>온콜·담당자 호출</small></span><b class="c">412</b></div>
+     </div>
+     <h3 style="font-size:14px;margin:18px 0 4px">안전장치</h3>
+     <table class="tbl">
+      <tr><th>항목</th><th>설정</th></tr>
+      <tr><td>외부 발송·돈이 오가는 작업</td><td>담당자 승인 후 실행 (이번 달 승인 612건 · 수정 후 승인 7%)</td></tr>
+      <tr><td>근거 없는 답변</td><td>검색 결과 신뢰도 낮으면 "확인 후 안내"로 전환 · 사람에게 넘김</td></tr>
+      <tr><td>개인정보</td><td>전화번호·계좌·주소 자동 마스킹, LLM에 원문 미전송</td></tr>
+      <tr><td>감사 기록</td><td>모든 도구 호출·입출력 로그 1년 보관</td></tr>
+     </table>
+    </div>
+    <div class="card pad">
+     <h3 style="font-size:14px">주차별 단독 해결률</h3>
+     <div class="cols7">
+      <div><b>31</b><i style="height:31%;background:#c7c4f7"></i>1주</div><div><b>38</b><i style="height:38%;background:#b3aff4"></i>2주</div><div><b>44</b><i style="height:44%;background:#9f99f0"></i>3주</div><div><b>49</b><i style="height:49%;background:#8a83ec"></i>4주</div><div><b>53</b><i style="height:53%;background:#7068e6"></i>5주</div><div><b>56</b><i style="height:56%;background:#5c54e0"></i>6주</div><div><b>58</b><i style="height:58%;background:#4f46e5"></i>7주</div>
+     </div>
+     <div style="font-size:11.5px;color:var(--mut);margin-top:8px">상담원이 고친 답변·새 장애 보고서가 지식 베이스에 자동 반영</div>
+    </div>
+    <div class="card pad">
+     <h3 style="font-size:14px">1차 응답 시간</h3>
+     <div style="display:flex;gap:26px;align-items:flex-end;margin-top:12px">
+      <div><div style="color:var(--mut);font-size:12px">도입 전</div><div class="big" style="color:#9aa0b4">47분</div></div>
+      <div><div style="color:var(--mut);font-size:12px">OpsMate AI</div><div class="big">1분 40초</div></div>
+     </div>
+     <div class="hbar" style="margin-top:14px"><span>야간·주말 문의</span><div class="bar"><i style="width:100%;background:#4f46e5"></i></div><b>즉시 응대</b></div>
+     <div style="font-size:11.5px;color:var(--mut);margin-top:6px">P1 장애는 야간에도 온콜 엔지니어 자동 호출 + 분석 요약 첨부</div>
+    </div>
+    <div class="card pad" style="grid-column:span 2">
+     <h3 style="font-size:14px">최근 장애 대응 타임라인 · INC-2612-052</h3>
+     <table class="tbl">
+      <tr><th style="width:70px">시각</th><th>내용</th><th style="width:150px">수행</th></tr>
+      <tr><td>10:41</td><td>그린마켓 문의 접수 → P1 분류, 동일 증상 3개사 묶음</td><td><span class="tag t-ind">에이전트</span></td></tr>
+      <tr><td>10:42</td><td>로그·과거 장애 분석 완료, 장애 티켓 생성 · 온콜 호출</td><td><span class="tag t-ind">에이전트</span></td></tr>
+      <tr><td>10:44</td><td>고객 회신 3건 승인 · 발송</td><td><span class="tag t-amber">CS 담당자 승인</span></td></tr>
+      <tr><td>10:58</td><td>PG 타임아웃 8→15초 상향 (런북 RB-PAY-07)</td><td><span class="tag t-gray">결제팀 엔지니어</span></td></tr>
+      <tr><td>11:20</td><td>누락 주문 17건 대사·복구 완료 → 고객사 완료 안내 · 장애 보고서 초안 생성</td><td><span class="tag t-ind">에이전트</span> <span class="tag t-amber">승인</span></td></tr>
+     </table>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script>document.body.className='v-'+(location.hash.slice(1)||'agent')</script>
+</body>
+</html>
